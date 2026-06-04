@@ -1056,6 +1056,7 @@ function renderAllFooters() {
 
 /* ── INIT ── */
 document.addEventListener('DOMContentLoaded', async () => {
+  await loadSiteSettings();
   updateBadge();
   renderCartSidebar();
   await loadProducts();
@@ -1064,6 +1065,52 @@ document.addEventListener('DOMContentLoaded', async () => {
   setTimeout(initReveal, 200);
   setTimeout(() => document.querySelector('.hero')?.classList.add('loaded'), 300);
 });
+
+/* ── SITE SETTINGS depuis Supabase ── */
+async function loadSiteSettings() {
+  try {
+    const data = await sbFetch('site_settings?select=key,value');
+    const map = {};
+    data.forEach(row => map[row.key] = row.value);
+
+    // Hero titre
+    const heroTitle = document.querySelector('.hero-title');
+    if (heroTitle && map['brand_title']) {
+      heroTitle.innerHTML = `${map['brand_title']}<br><em>${map['brand_subtitle'] || ''}</em>`;
+    }
+
+    // Hero collection texte
+    const eyebrowText = document.querySelector('.hero-eyebrow-text');
+    if (eyebrowText && map['hero_collection']) eyebrowText.textContent = map['hero_collection'];
+
+    // Hero tagline
+    const tagline = document.querySelector('.hero-subtitle');
+    if (tagline && map['hero_tagline']) tagline.textContent = map['hero_tagline'];
+
+    // Liens réseaux sociaux (navbar + footer)
+    if (map['fb_url']) document.querySelectorAll('a[href*="facebook"]').forEach(a => a.href = map['fb_url']);
+    if (map['insta_url']) document.querySelectorAll('a[href*="instagram"]').forEach(a => a.href = map['insta_url']);
+
+    // Footer contact
+    if (map['contact_address']) {
+      document.querySelectorAll('.footer-contact-item span').forEach(span => {
+        if (span.textContent.includes('Marsa') || span.textContent.includes('Tunis')) span.textContent = map['contact_address'];
+      });
+    }
+    if (map['contact_phone']) {
+      document.querySelectorAll('.footer-contact-item span').forEach(span => {
+        if (span.textContent.includes('+216')) span.textContent = map['contact_phone'];
+      });
+    }
+    if (map['contact_email']) {
+      document.querySelectorAll('.footer-contact-item span').forEach(span => {
+        if (span.textContent.includes('@')) span.textContent = map['contact_email'];
+      });
+    }
+  } catch(e) {
+    console.warn('Settings non chargés:', e.message);
+  }
+}
 </script>
 </body>
 </html>

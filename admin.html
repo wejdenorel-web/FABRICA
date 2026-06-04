@@ -289,6 +289,11 @@ input,textarea,select{font-family:var(--font)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <span>Voir le site</span>
     </button>
+    <div class="sidebar-section">Studio</div>
+    <button class="sidebar-link" id="nav-studio" onclick="showAdminPage('studio')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Éditeur Studio</span>
+    </button>
   </div>
 
   <!-- MAIN -->
@@ -375,6 +380,77 @@ input,textarea,select{font-family:var(--font)}
           <div id="cat-breakdown" style="display:flex;flex-direction:column;gap:16px"></div>
         </div>
       </div>
+
+      <!-- PAGE: STUDIO -->
+      <div class="admin-page" id="page-studio">
+        <div class="table-header">
+          <div class="table-title">Éditeur Studio</div>
+          <button class="add-product-btn" onclick="saveStudioSettings()" id="studio-save-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Sauvegarder
+          </button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+          <!-- HERO -->
+          <div style="background:var(--card);border:1px solid var(--border3);padding:28px">
+            <div style="font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:20px">🎯 Hero — Page d'accueil</div>
+            <div class="form-group">
+              <label class="form-label">Titre principal (ligne 1)</label>
+              <input type="text" class="form-input" id="s-brand-title" placeholder="FABRICA">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Titre principal (ligne 2 — italique doré)</label>
+              <input type="text" class="form-input" id="s-brand-subtitle" placeholder="MODE">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Texte collection</label>
+              <input type="text" class="form-input" id="s-hero-collection" placeholder="Collection Automne — Hiver 2025">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sous-titre hero</label>
+              <input type="text" class="form-input" id="s-hero-tagline" placeholder="Premium Men's Wear · Factory Direct">
+            </div>
+          </div>
+
+          <!-- RÉSEAUX SOCIAUX -->
+          <div style="background:var(--card);border:1px solid var(--border3);padding:28px">
+            <div style="font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:20px">📱 Réseaux Sociaux</div>
+            <div class="form-group">
+              <label class="form-label">URL Facebook</label>
+              <input type="url" class="form-input" id="s-fb-url" placeholder="https://facebook.com/fabricamode">
+              <div class="form-hint">Lien complet vers votre page Facebook</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">URL Instagram</label>
+              <input type="url" class="form-input" id="s-insta-url" placeholder="https://instagram.com/fabricamode">
+              <div class="form-hint">Lien complet vers votre profil Instagram</div>
+            </div>
+          </div>
+
+          <!-- CONTACT -->
+          <div style="background:var(--card);border:1px solid var(--border3);padding:28px;grid-column:1/-1">
+            <div style="font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:20px">📍 Contact & Boutique</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+              <div class="form-group">
+                <label class="form-label">Adresse</label>
+                <input type="text" class="form-input" id="s-contact-address" placeholder="La Marsa, Tunisie">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Téléphone</label>
+                <input type="text" class="form-input" id="s-contact-phone" placeholder="+216 46 800 187">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="s-contact-email" placeholder="contact@fabricamode.com">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <!-- FIN PAGE: STUDIO -->
 
     </div>
   </div>
@@ -529,6 +605,7 @@ input,textarea,select{font-family:var(--font)}
       <button class="btn-save" onclick="updateOrderStatut()" style="margin-left:auto">Sauvegarder</button>
     </div>
   </div>
+  
 </div>
 
 <!-- CONFIRM DIALOG -->
@@ -1026,6 +1103,66 @@ function showAdminPage(page) {
   if (nav) nav.classList.add('active');
   if (page === 'orders') loadOrders();
   if (page === 'stats') renderStats();
+  if (page === 'studio') loadStudioSettings();
+}
+
+/* ── STUDIO SETTINGS ── */
+async function loadStudioSettings() {
+  try {
+    const data = await sbFetch('site_settings?select=key,value');
+    const map = {};
+    data.forEach(row => map[row.key] = row.value);
+    document.getElementById('s-brand-title').value = map['brand_title'] || '';
+    document.getElementById('s-brand-subtitle').value = map['brand_subtitle'] || '';
+    document.getElementById('s-hero-collection').value = map['hero_collection'] || '';
+    document.getElementById('s-hero-tagline').value = map['hero_tagline'] || '';
+    document.getElementById('s-fb-url').value = map['fb_url'] || '';
+    document.getElementById('s-insta-url').value = map['insta_url'] || '';
+    document.getElementById('s-contact-address').value = map['contact_address'] || '';
+    document.getElementById('s-contact-phone').value = map['contact_phone'] || '';
+    document.getElementById('s-contact-email').value = map['contact_email'] || '';
+  } catch(e) {
+    showToast('Erreur chargement studio: ' + e.message, 'error');
+  }
+}
+
+async function saveStudioSettings() {
+  const btn = document.getElementById('studio-save-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner" style="width:14px;height:14px;border-width:2px"></span> Sauvegarde...`;
+
+  const updates = [
+    { key: 'brand_title',      value: document.getElementById('s-brand-title').value.trim() },
+    { key: 'brand_subtitle',   value: document.getElementById('s-brand-subtitle').value.trim() },
+    { key: 'hero_collection',  value: document.getElementById('s-hero-collection').value.trim() },
+    { key: 'hero_tagline',     value: document.getElementById('s-hero-tagline').value.trim() },
+    { key: 'fb_url',           value: document.getElementById('s-fb-url').value.trim() },
+    { key: 'insta_url',        value: document.getElementById('s-insta-url').value.trim() },
+    { key: 'contact_address',  value: document.getElementById('s-contact-address').value.trim() },
+    { key: 'contact_phone',    value: document.getElementById('s-contact-phone').value.trim() },
+    { key: 'contact_email',    value: document.getElementById('s-contact-email').value.trim() },
+  ];
+
+  try {
+    for (const item of updates) {
+      await fetch(`${SUPABASE_URL}/rest/v1/site_settings?key=eq.${item.key}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ value: item.value })
+      });
+    }
+    showToast('Paramètres sauvegardés ✓ — Le site est mis à jour !', 'success', 4000);
+  } catch(e) {
+    showToast('Erreur: ' + e.message, 'error');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Sauvegarder`;
 }
 
 /* ── UTILS ── */
